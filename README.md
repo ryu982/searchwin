@@ -1,104 +1,82 @@
-# SearchWin — 초경량·초고속 윈도우 파일 & 가상드라이브 검색 프로그램 (Pure C / Win32)
+# SearchWin
 
-**SearchWin**은 Voidtools의 *Everything*처럼 가볍고 빠르게 동작하면서도, 기존 NTFS MFT 전용 검색 도구가 자동으로 잡지 못하는 **가상 드라이브(Google Drive, NAVER WORKS Drive, OneDrive, SUBST, Dokan, WinFsp, CBFS, WebDAV/네트워크 드라이브 등)**까지 완벽하게 자동 감지하고 초고속으로 검색하는 **순수 C 언어(C11) + Win32 네이티브** 프로그램입니다.
+Windows에서 PC와 가상 드라이브의 파일·폴더를 한 번에 찾는 프로그램입니다. Google Drive나 NAVER WORKS Drive를 탐색기에 연결해 두면, 어느 드라이브에 저장했는지 몰라도 이름으로 찾을 수 있습니다. **파일명과 경로**를 검색하며 문서 본문은 검색하지 않습니다.
 
----
+## 다운로드
 
-## 핵심 특징
+[SearchWin v1.0.0 · Windows x64](https://github.com/ryu982/searchwin/releases/tag/v1.0.0)
 
-1. **초경량 순수 C 네이티브 단일 실행 파일 (~294 KB)**
-   - 외부 런타임(.NET, Electron, WebView, `vcruntime140.dll` 등) 의존성이 **전혀 없는** 순수 Win32 네이티브 바이너리(`SearchWin.exe`, `sw.exe`)입니다.
-   - 파일 1개당 **32 바이트 고정 엔트리 + 연속 UTF-8 문자열 아레나 풀** 구조로 설계되어 수십만~백만 개 파일도 수십 MB 메모리만으로 상주합니다.
+| 용도 | 다운로드 | 사용 방법 |
+| --- | --- | --- |
+| 설치형 | [SearchWin-Setup-1.0.0-x64.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/SearchWin-Setup-1.0.0-x64.exe) | 시작 메뉴와 바탕화면 바로가기, Windows 시작 시 자동 실행, 명령줄 도구의 PATH 등록 여부를 선택합니다. |
+| 무설치형 | [SearchWin.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/SearchWin.exe) | 원하는 폴더에 저장하고 바로 실행합니다. |
+| 명령줄 | [sw.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/sw.exe) | PowerShell이나 명령 프롬프트에서 검색합니다. 설치형에도 포함됩니다. |
 
-2. **가상 드라이브 자동 판별 & 하이브리드 듀얼 인덱싱 엔진**
-   - **가상 볼륨 정밀 감지기 (`drives.c`)**: `IOCTL_STORAGE_QUERY_PROPERTY`, `QueryDosDeviceW`, 볼륨 플래그/디바이스 경로를 분석하여 물리 디스크(`C:`)와 가상 드라이브(`G: Google Drive`, `W: NAVER WORKS Drive`, `SUBST`, `CBFS`, `Dokan`, `WinFsp`, `SMB`)를 자동 구분하고 UI에 **`[가상]` 배지**를 표시합니다.
-   - **클라우드 파일 다운로드 유발 방지**: 디렉터리 메타데이터(`FindFirstFileExW` + `FindExInfoBasic` + `FIND_FIRST_EX_LARGE_FETCH`)만 병렬로 읽어 클라우드 전용 파일이 강제로 다운로드(Hydration)되는 현상을 방지합니다.
-   - **하이브리드 엔진 (`index.c`)**:
-     - **관리자 권한 실행 시**: 물리 NTFS 드라이브는 **NTFS MFT / USN 저널 직접 스캔(`FSCTL_ENUM_USN_DATA`)**으로 초고속 색인하고, 가상 드라이브는 **멀티스레드 작업 훔치기(Work-Stealing) 크롤러**로 동시에 색인합니다.
-     - **일반 권한 실행 시**: UAC 권한 요청 없이 모든 로컬 + 가상 드라이브를 최대 12스레드 병렬 크롤러로 고속 색인합니다.
-   - **즉시 구동 캐시 (`SearchWin.db`) + 실시간 변경 감시 (`watcher.c`)**:
-     - `%LOCALAPPDATA%\SearchWin\SearchWin.db` 바이너리 캐시를 통해 재실행 시 **수십 밀리초(0.02초 내외)** 만에 즉시 검색 가능하며, `ReadDirectoryChangesW` 및 `WM_DEVICECHANGE`로 파일 생성/삭제/이름 변경과 가상 드라이브 마운트를 실시간 반영합니다.
+## 처음 사용할 때
 
-3. **멀티코어 병렬 검색 & Everything 호환 검색 문법 (`search.c`)**
-   - 모든 CPU 코어를 활용해 수십만 개 파일을 **수 밀리초(1~10 ms)** 내에 실시간 필터링하며, 가상 리스트뷰(`LVS_OWNERDATA`)와 검색어 하이라이트 렌더링으로 100만 개 결과도 지연 없이 스크롤됩니다.
+1. SearchWin을 실행합니다. 창이 보이지 않으면 **Ctrl + Shift + F**를 눌러 시스템 트레이에 있는 검색창을 엽니다.
+2. 검색창에 `계약서 ext:hwp;hwpx;pdf !초안`을 입력해 보세요. 이름에 ‘계약서’가 들어간 한글·PDF 파일 중 ‘초안’이 들어간 파일은 제외됩니다. 처음에는 파일 목록을 만드는 동안 검색 결과가 늘어납니다.
+3. 결과를 선택하고 **Enter**를 누르면 파일이 열립니다. **Ctrl + Enter**를 누르면 탐색기에서 해당 파일의 위치를 확인할 수 있습니다.
 
----
+폴더 이름만 기억난다면 **전체 경로**를 켜고 검색하세요. 예를 들어 `산재 ext:pdf`를 입력하면 파일명에 ‘산재’가 없어도 ‘산재’ 폴더 아래의 PDF를 찾을 수 있습니다.
 
-## 실행 파일 및 배포 인스톨러 구성
+## 검색 예시
 
-| 파일 | 설명 |
-| :--- | :--- |
-| `dist\SearchWin-Setup-1.0.0-x64.exe` | 단일 실행 배포 인스톨러 (LZMS 압축, 시작 메뉴/바탕화면/PATH/자동실행 등록 및 `Uninstall.exe` 포함, `/S` 무인 설치 지원) |
-| `SearchWin.exe` | Win32 네이티브 GUI 프로그램 (가상 드라이브 필터 바, 시스템 트레이, 전역 단축키 `Ctrl+Shift+F`, 환경설정 `Ctrl+,`) |
-| `sw.exe` | 터미널/파워셸용 초고속 CLI 검색 도구 (Everything의 `es.exe` 역할) |
+| 찾으려는 항목 | 검색어 |
+| --- | --- |
+| 가상 드라이브에 있는 근로계약서 | `virtual: 근로계약서` |
+| 로컬 드라이브에서 오늘 수정한 엑셀 파일 | `local: ext:xlsx dm:today` |
+| G 드라이브에서 이름에 ‘보고서’와 ‘2026’이 모두 들어간 PDF | `G: 보고서 2026 ext:pdf` |
+| 이름에 ‘위험성평가’ 또는 ‘안전점검’이 들어간 항목 | `위험성평가 \| 안전점검` |
+| 이름에 ‘최종 보고서’가 띄어쓰기 그대로 들어간 파일 | `file: "최종 보고서"` |
+| 이름에 ‘현장사진’이 들어간 폴더 | `folder: 현장사진` |
+| 100MB보다 큰 동영상 파일 | `video: size:>100mb` |
 
----
+<details>
+<summary>검색 조건 더 보기</summary>
 
-## 검색 문법 안내
+- `*`는 글자 수에 관계없이, `?`는 한 글자에 일치합니다. 예를 들어 `report_202?.xlsx`로 `report_2025.xlsx`와 `report_2026.xlsx`를 함께 찾습니다.
+- `doc:`, `pic:`, `video:`, `audio:`, `zip:`, `code:`로 파일 종류를 지정합니다.
+- `dm:>=2026-01-01`은 해당 날짜부터 수정한 항목을, `size:10kb..5mb`는 지정한 크기 범위의 파일을 찾습니다.
+- `cloud:`는 Windows에서 오프라인 또는 필요할 때 불러오는 항목으로 표시한 결과를 찾습니다. 가상 드라이브에 있는 항목을 모두 찾을 때는 `virtual:`을 사용합니다.
+- `regex:^report_.*\.pdf$`처럼 간단한 정규표현식도 사용할 수 있습니다.
 
-| 문법 | 예시 | 설명 |
-| :--- | :--- | :--- |
-| **공백 (AND)** | `보고서 2026 pdf` | 모든 단어가 포함된 항목 검색 |
-| **`\|` (OR)** | `jpg \| png \| webp` | 하나라도 일치하는 항목 검색 |
-| **`!` (NOT 제외)** | `config !temp !node_modules` | 특정 단어를 제외한 항목 검색 |
-| **`"..."` (구문)** | `"최종 사업계획서"` | 공백 포함 정확한 문자열 검색 |
-| **와일드카드** | `*.c`, `report_202?.xlsx` | `*`(0글자 이상), `?`(1글자) 패턴 매칭 |
-| **`virtual:`** | `virtual: 계약서` | **가상 드라이브에 있는 파일/폴더만 검색** |
-| **`local:`** | `local: *.dll` | 물리 로컬 디스크에 있는 항목만 검색 |
-| **`cloud:`** | `cloud:` | 클라우드 오프라인(미동기화) 상태 파일 검색 |
-| **드라이브 지정** | `G:` 또는 `W:\프로젝트` | 특정 드라이브 또는 하위 경로 즉시 필터링 |
-| **`ext:`** | `ext:pdf;docx;xlsx;hwp` | 지정한 확장자 목록 필터링 |
-| **종류 필터** | `folder:` `file:` `doc:` `pic:` `video:` `audio:` `zip:` `code:` | 파일 유형별 즉시 필터링 |
-| **`size:`** | `size:>100mb`, `size:10kb..5mb`, `size:0` | 파일 크기 조건 검색 (`b`, `kb`, `mb`, `gb`, `tb`) |
-| **`dm:`** | `dm:today`, `dm:week`, `dm:month`, `dm:>2026-01-01` | 수정한 날짜 조건 검색 |
-| **`regex:`** | `regex:^src_.*\.(c\|h)$` | 내장 정규표현식 검색 |
+</details>
 
----
+## 검색 결과 활용
 
-## 주요 단축키
+- 결과 목록에서 **Ctrl + C**를 누르면 파일을, **Ctrl + Shift + C**를 누르면 전체 경로를 복사합니다.
+- **파일 → 검색 결과 CSV로 내보내기**를 선택하면 이름, 경로, 크기, 수정한 날짜, 드라이브 구분을 표로 저장합니다.
+- 검색창에서 **Esc**를 누르면 검색어가 지워지고, 한 번 더 누르면 창이 트레이로 숨겨집니다. 프로그램을 종료하려면 **파일 → 완전히 종료**를 선택합니다.
+- **Ctrl + ,**로 환경설정을 열어 호출 단축키, 시작 방식, 색인에서 제외할 폴더를 바꿀 수 있습니다. **F1**은 검색 문법과 단축키 안내를 엽니다.
 
-- **`Ctrl + Shift + F`** : 다른 프로그램 작업 중 어디서나 **SearchWin** 창 즉시 호출 / 숨기기 (환경설정에서 자유롭게 변경 가능)
-- **`Ctrl + ,`** : **환경설정** 창 열기 (전역 단축키 변경, 시작 옵션, 검색 동작, 분산 인덱싱 워커/제외 폴더 설정)
-- **`Enter`** : 선택한 파일 실행 또는 폴더 열기
-- **`Ctrl + Enter`** : 파일이 위치한 폴더를 탐색기에서 열고 해당 파일 자동 선택
-- **`Ctrl + Shift + C`** : 선택한 항목의 전체 경로 클립보드 복사
-- **`Ctrl + C`** : 선택한 파일 자체를 클립보드에 복사 (탐색기/메신저에 바로 붙여넣기 가능)
-- **`Alt + Enter`** : 윈도우 파일 속성 창 열기
-- **`Delete`** : 휴지통으로 안전하게 삭제
-- **`Ctrl + F` / `Alt + D`** : 검색어 입력창 포커스
-- **`F5`** : 로컬 + 가상 드라이브 전체 재색인
-- **`F1`** : 검색 문법 및 단축키 도움말 보기
-- **`Esc`** : 검색어 지우기 (검색어가 비어 있으면 시스템 트레이로 숨기기)
+## 드라이브나 파일이 보이지 않을 때
 
----
+1. Windows 탐색기에서 해당 드라이브나 공유 폴더가 열리는지 확인합니다. 클라우드 서비스는 PC에 연결된 경로를 통해 검색합니다.
+2. 드라이브 문자가 없는 공유 폴더는 **색인 → 가상/네트워크 폴더 경로 추가**에서 직접 선택합니다.
+3. 파일을 옮기거나 드라이브를 다시 연결한 뒤에도 결과가 바뀌지 않으면 **F5**로 전체 색인을 다시 만듭니다.
 
-## CLI 도구 (`sw.exe`) 사용 예시
+## 명령줄에서 검색하기
+
+`sw.exe`가 있는 폴더에서 PowerShell을 열고 실행합니다. 기본 출력은 최대 50개입니다.
 
 ```powershell
-# 감지된 로컬 및 가상 드라이브 상세 확인
 .\sw.exe --drives
-
-# 즉시 검색
-.\sw.exe "ext:c;h" searchwin
-
-# 가상 드라이브(Google Drive, NAVER WORKS 등)에서만 검색
-.\sw.exe --virtual 보고서
-
-# 색인 새로고침 및 속도 벤치마크
-.\sw.exe --reindex
-.\sw.exe --bench
+.\sw.exe --virtual "보고서 ext:pdf"
+.\sw.exe --limit 10 "계약서 ext:hwp;hwpx !초안"
 ```
 
----
+`--reindex`는 전체 색인을 다시 만들어 저장하고, `--bench`는 색인과 검색 성능을 측정합니다.
 
-## 소스 빌드 방법 (MSVC / Visual Studio Build Tools)
+## 동작 원리와 빌드
 
-Windows SDK 및 Visual Studio Build Tools(`cl.exe`, `rc.exe`)가 설치된 환경에서 아래 배치 파일 하나로 즉시 빌드됩니다.
+SearchWin은 C11과 Win32 API로 작성했습니다. 일반 권한에서는 폴더를 병렬로 읽어 색인을 만듭니다. 관리자 권한으로 실행하면 지원되는 로컬 NTFS 드라이브에서 MFT와 USN 저널을 이용해 파일 목록을 읽습니다. 가상 드라이브에서는 폴더 목록과 파일 정보를 읽습니다.
 
-```bat
-# 실행 파일만 빌드
-build.bat
+색인은 `%LOCALAPPDATA%\SearchWin\SearchWin.db`에 저장해 다음 실행 때 다시 사용합니다. 무설치형도 같은 위치에 색인을 저장합니다.
 
-# 최종 배포용 인스톨러(dist\SearchWin-Setup-1.0.0-x64.exe)까지 한 번에 빌드
-build_installer.bat
-```
+Windows에서 Visual Studio C++ Build Tools와 Windows SDK를 설치한 뒤 프로젝트 최상위 폴더에서 필요한 명령을 실행합니다.
+
+| 명령 | 생성 파일 |
+| --- | --- |
+| `build.bat` | `SearchWin.exe`, `sw.exe` |
+| `build_installer.bat` | 실행 파일과 설치 프로그램 `dist\SearchWin-Setup-1.0.0-x64.exe` |
