@@ -1,0 +1,82 @@
+# =============================================================================
+# SearchWin .gitignore — Exclude build outputs, personal/machine data & secrets
+# =============================================================================
+
+# Build outputs & release packages (distribute via GitHub Releases, not Git)
+build/
+dist/
+out/
+Release/
+Debug/
+x64/
+x86/
+*.exe
+*.dll
+*.obj
+*.o
+*.res
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.bin
+*.msi
+*.cab
+*.zip
+*.7z
+
+# Runtime index cache, user settings & personal machine paths
+SearchWin.db
+SearchWin.db.tmp
+*.db
+*.db-journal
+*.db-wal
+settings.ini
+*.ini
+custom_paths.txt
+*.log
+
+# Personal info, secrets, keys & code-signing certificates
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.snk
+*.jks
+*secret*
+*credential*
+*token*
+*.local.*
+
+# IDE, Editor & Machine-specific workspace files
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.ipch
+CMakeUserPresets.json
+
+# OS-generated metadata & temporary files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.bak
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
