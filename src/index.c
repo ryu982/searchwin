@@ -1420,7 +1420,7 @@ void index_remove_live_path(FileIndex *idx, uint8_t drive_id, const wchar_t *rel
 }
 
 /* =========================================================================
- * Persistent Binary Cache DB (SearchWin.db v3 - Paged Direct I/O)
+ * Persistent Binary Cache DB (SuperFind.db v3 - Paged Direct I/O)
  * ========================================================================= */
 
 typedef struct SwDbHeaderV3 {
@@ -1441,7 +1441,7 @@ typedef struct SwDbHeaderV3 {
 void index_get_default_db_path(wchar_t *out, size_t cap) {
     wchar_t dir[MAX_PATH];
     sw_get_appdata_dir(dir, SW_ARRAY_LEN(dir));
-    _snwprintf(out, cap, L"%s\\SearchWin.db", dir);
+    _snwprintf(out, cap, L"%s\\SuperFind.db", dir);
 }
 
 static bool write_all_bytes(HANDLE h, const void *data, uint64_t total_bytes) {

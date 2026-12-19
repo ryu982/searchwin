@@ -17,12 +17,12 @@ BEGIN
     BEGIN
         BLOCK "041204b0"
         BEGIN
-            VALUE "CompanyName", "SearchWin Project"
-            VALUE "FileDescription", "SearchWin - 초고속 파일 및 가상 드라이브 검색"
+            VALUE "CompanyName", "SuperFind Project"
+            VALUE "FileDescription", "SuperFind - 초고속 파일 및 가상 드라이브 검색"
             VALUE "FileVersion", "1.0.0.0"
-            VALUE "InternalName", "SearchWin.exe"
-            VALUE "OriginalFilename", "SearchWin.exe"
-            VALUE "ProductName", "SearchWin"
+            VALUE "InternalName", "SuperFind.exe"
+            VALUE "OriginalFilename", "SuperFind.exe"
+            VALUE "ProductName", "SuperFind"
             VALUE "ProductVersion", "1.0.0.0"
         END
     END

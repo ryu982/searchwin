@@ -853,7 +853,7 @@ static void action_add_custom_directory(AppState *app) {
                 layout_main_window(app);
                 launch_async_index_job(app, false, true, true);
             } else {
-                MessageBoxW(app->hwndMain, L"이미 등록되어 있거나 접근할 수 없는 경로입니다.", L"SearchWin", MB_ICONINFORMATION);
+                MessageBoxW(app->hwndMain, L"이미 등록되어 있거나 접근할 수 없는 경로입니다.", L"SuperFind", MB_ICONINFORMATION);
             }
         }
         CoTaskMemFree(pidl);
@@ -862,7 +862,7 @@ static void action_add_custom_directory(AppState *app) {
 
 static void action_export_csv(AppState *app) {
     if (!app->currentResult || app->currentResult->count == 0 || !app->activeIndex) {
-        MessageBoxW(app->hwndMain, L"내보낼 검색 결과가 없습니다.", L"SearchWin", MB_ICONINFORMATION);
+        MessageBoxW(app->hwndMain, L"내보낼 검색 결과가 없습니다.", L"SuperFind", MB_ICONINFORMATION);
         return;
     }
 
@@ -881,7 +881,7 @@ static void action_export_csv(AppState *app) {
 
     FILE *fp = _wfopen(file_buf, L"wb");
     if (!fp) {
-        MessageBoxW(app->hwndMain, L"파일을 저장할 수 없습니다.", L"SearchWin", MB_ICONERROR);
+        MessageBoxW(app->hwndMain, L"파일을 저장할 수 없습니다.", L"SuperFind", MB_ICONERROR);
         return;
     }
 
@@ -907,12 +907,12 @@ static void action_export_csv(AppState *app) {
                 name, parent_u8, (unsigned long long)fe->size, dt_u8, kind);
     }
     fclose(fp);
-    MessageBoxW(app->hwndMain, L"CSV 내보내기가 완료되었습니다.", L"SearchWin", MB_ICONINFORMATION);
+    MessageBoxW(app->hwndMain, L"CSV 내보내기가 완료되었습니다.", L"SuperFind", MB_ICONINFORMATION);
 }
 
 static void action_relaunch_as_admin(AppState *app) {
     if (sw_is_elevated()) {
-        MessageBoxW(app->hwndMain, L"이미 관리자 권한(NTFS MFT 초고속 모드)으로 실행 중입니다.", L"SearchWin", MB_ICONINFORMATION);
+        MessageBoxW(app->hwndMain, L"이미 관리자 권한(NTFS MFT 초고속 모드)으로 실행 중입니다.", L"SuperFind", MB_ICONINFORMATION);
         return;
     }
     wchar_t exe_path[MAX_PATH];
@@ -931,7 +931,7 @@ static void action_show_help(AppState *app) {
 
     wchar_t msg[2048];
     _snwprintf(msg, SW_ARRAY_LEN(msg),
-        L"[SearchWin 초고속 검색 문법]\n"
+        L"[SuperFind 초고속 검색 문법]\n"
         L"• 공백 (AND 검색):  보고서 2026 pdf\n"
         L"• | (OR 검색):  jpg | png | webp\n"
         L"• ! (제외 검색):  config !temp !node_modules\n"
@@ -945,7 +945,7 @@ static void action_show_help(AppState *app) {
         L"• 날짜 필터:  dm:today   dm:week   dm:month   dm:>2026-01-01\n"
         L"• 정규식:  regex:^src_.*\\.(c|h)$\n\n"
         L"[주요 단축키]\n"
-        L"• %s : 어디서나 SearchWin 창 호출 (환경설정에서 변경 가능)\n"
+        L"• %s : 어디서나 SuperFind 창 호출 (환경설정에서 변경 가능)\n"
         L"• Ctrl + , : 환경설정 열기\n"
         L"• Enter : 파일/폴더 열기\n"
         L"• Ctrl + Enter : 파일이 있는 폴더 열기 및 선택\n"
@@ -955,7 +955,7 @@ static void action_show_help(AppState *app) {
         L"• F5 : 백그라운드 전체 드라이브 재색인",
         hk_str
     );
-    MessageBoxW(app->hwndMain, msg, L"SearchWin 검색 문법 및 단축키 안내", MB_ICONINFORMATION);
+    MessageBoxW(app->hwndMain, msg, L"SuperFind 검색 문법 및 단축키 안내", MB_ICONINFORMATION);
 }
 
 static void action_show_about(AppState *app) {
@@ -965,14 +965,14 @@ static void action_show_about(AppState *app) {
     }
     wchar_t msg[512];
     _snwprintf(msg, SW_ARRAY_LEN(msg),
-        L"SearchWin v1.0 (Pure C11 / Win32 Native)\n\n"
+        L"SuperFind v1.0 (Pure C11 / Win32 Native)\n\n"
         L"• 로컬 NTFS(MFT) 및 가상 드라이브(Google Drive, NAVER WORKS, SUBST 등) 초고속 검색\n"
         L"• 락 프리 페이지 아레나 & 저부하 백그라운드 분산 인덱싱\n"
         L"• 현재 전역 호출 단축키: %s\n"
         L"• 환경설정 단축키: Ctrl + ,",
         hk_str
     );
-    MessageBoxW(app->hwndMain, msg, L"SearchWin 정보", MB_ICONINFORMATION);
+    MessageBoxW(app->hwndMain, msg, L"SuperFind 정보", MB_ICONINFORMATION);
 }
 
 static void apply_global_hotkey(AppState *app, bool warn_on_fail) {
@@ -1005,7 +1005,7 @@ static void apply_global_hotkey(AppState *app, bool warn_on_fail) {
             settings_format_hotkey(app->settings.hotkey_mods, app->settings.hotkey_vk, hk_str, SW_ARRAY_LEN(hk_str));
         }
         _snwprintf(app->nid.szTip, SW_ARRAY_LEN(app->nid.szTip),
-                   L"SearchWin — 초고속 파일 & 가상드라이브 검색 (%s)", hk_str);
+                   L"SuperFind — 초고속 파일 & 가상드라이브 검색 (%s)", hk_str);
         Shell_NotifyIconW(NIM_MODIFY, &app->nid);
     }
     update_status_bar(app);
@@ -1105,7 +1105,7 @@ static void action_open_settings(AppState *app) {
 }
 
 /* =========================================================================
- * Custom Pill Drawing & Pure C Native Virtual ListView (SearchWinListView)
+ * Custom Pill Drawing & Pure C Native Virtual ListView (SuperFindListView)
  * Handles millions of rows at 120 FPS with ZERO SysListView32 UIA hangs!
  * ========================================================================= */
 
@@ -1978,7 +1978,7 @@ static void setup_tray_icon(AppState *app) {
         wcscpy(hk_str, L"단축키 꺼짐");
     }
     _snwprintf(app->nid.szTip, SW_ARRAY_LEN(app->nid.szTip),
-               L"SearchWin — 초고속 파일 & 가상드라이브 검색 (%s)", hk_str);
+               L"SuperFind — 초고속 파일 & 가상드라이브 검색 (%s)", hk_str);
     app->trayAdded = Shell_NotifyIconW(NIM_ADD, &app->nid) != FALSE;
 }
 
@@ -2047,7 +2047,7 @@ static HMENU build_main_menubar(void) {
     HMENU mHelp = CreatePopupMenu();
     AppendMenuW(mHelp, MF_STRING, IDM_HELP_SYNTAX,   L"검색 문법 및 단축키 안내(&H)\tF1");
     AppendMenuW(mHelp, MF_SEPARATOR, 0, NULL);
-    AppendMenuW(mHelp, MF_STRING, IDM_HELP_ABOUT,    L"SearchWin 정보(&A)");
+    AppendMenuW(mHelp, MF_STRING, IDM_HELP_ABOUT,    L"SuperFind 정보(&A)");
 
     AppendMenuW(bar, MF_POPUP, (UINT_PTR)mFile,     L"파일(&F)");
     AppendMenuW(bar, MF_POPUP, (UINT_PTR)mEdit,     L"편집(&E)");
@@ -2131,7 +2131,7 @@ static LRESULT CALLBACK main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
 
             /* Pure C Custom Virtual ListView (Zero SysListView32 UIA hangs!) */
             app->hwndList = CreateWindowExW(
-                0, L"SearchWinListView", L"",
+                0, L"SuperFindListView", L"",
                 WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | WS_HSCROLL | WS_CLIPCHILDREN,
                 0, 0, 800, 500, hwnd, (HMENU)IDC_RESULT_LIST, app->hInst, NULL
             );
@@ -2560,9 +2560,9 @@ static LRESULT CALLBACK main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
                 wchar_t show_lbl[128];
                 if (app->settings.hotkey_enabled && app->settings.hotkey_vk != 0) {
                     settings_format_hotkey(app->settings.hotkey_mods, app->settings.hotkey_vk, hk_str, SW_ARRAY_LEN(hk_str));
-                    _snwprintf(show_lbl, SW_ARRAY_LEN(show_lbl), L"SearchWin 열기 (%s)", hk_str);
+                    _snwprintf(show_lbl, SW_ARRAY_LEN(show_lbl), L"SuperFind 열기 (%s)", hk_str);
                 } else {
-                    wcscpy(show_lbl, L"SearchWin 열기");
+                    wcscpy(show_lbl, L"SuperFind 열기");
                 }
                 HMENU tm = CreatePopupMenu();
                 AppendMenuW(tm, MF_STRING, IDM_TRAY_SHOW,     show_lbl);
@@ -2647,9 +2647,9 @@ static LRESULT CALLBACK main_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
  * ========================================================================= */
 
 int ui_run_app(HINSTANCE hInstance, int nCmdShow, bool start_in_tray, bool force_show) {
-    HANDLE hMutex = CreateMutexW(NULL, FALSE, L"Local\\SearchWin_SingleInstance_Mutex_2026");
+    HANDLE hMutex = CreateMutexW(NULL, FALSE, L"Local\\SuperFind_SingleInstance_Mutex_2026");
     if (hMutex && GetLastError() == ERROR_ALREADY_EXISTS) {
-        HWND existing = FindWindowW(L"SearchWinMainWndClass", NULL);
+        HWND existing = FindWindowW(L"SuperFindMainWndClass", NULL);
         if (existing) {
             ShowWindow(existing, SW_RESTORE);
             ShowWindow(existing, SW_SHOW);
@@ -2684,7 +2684,7 @@ int ui_run_app(HINSTANCE hInstance, int nCmdShow, bool start_in_tray, bool force
     vlc.hInstance = hInstance;
     vlc.hCursor = LoadCursorW(NULL, IDC_ARROW);
     vlc.hbrBackground = NULL;
-    vlc.lpszClassName = L"SearchWinListView";
+    vlc.lpszClassName = L"SuperFindListView";
     RegisterClassExW(&vlc);
 
     WNDCLASSEXW wc;
@@ -2697,11 +2697,11 @@ int ui_run_app(HINSTANCE hInstance, int nCmdShow, bool start_in_tray, bool force
     wc.hIconSm = wc.hIcon;
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
-    wc.lpszClassName = L"SearchWinMainWndClass";
+    wc.lpszClassName = L"SuperFindMainWndClass";
 
     if (!RegisterClassExW(&wc)) {
         if (hMutex) CloseHandle(hMutex);
-        CoUninitialize();
+        if (g_app.comInitialized) CoUninitialize();
         return 1;
     }
 
@@ -2709,8 +2709,8 @@ int ui_run_app(HINSTANCE hInstance, int nCmdShow, bool start_in_tray, bool force
     DWORD main_ex_style = g_app.settings.always_on_top ? WS_EX_TOPMOST : 0;
     HWND hwnd = CreateWindowExW(
         main_ex_style,
-        L"SearchWinMainWndClass",
-        L"SearchWin — 초고속 파일 & 가상드라이브 검색",
+        L"SuperFindMainWndClass",
+        L"SuperFind — 초고속 파일 & 가상드라이브 검색",
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
         CW_USEDEFAULT, CW_USEDEFAULT,
         1180, 740,
@@ -2722,7 +2722,7 @@ int ui_run_app(HINSTANCE hInstance, int nCmdShow, bool start_in_tray, bool force
 
     if (!hwnd) {
         if (hMutex) CloseHandle(hMutex);
-        CoUninitialize();
+        if (g_app.comInitialized) CoUninitialize();
         return 1;
     }
 

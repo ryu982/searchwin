@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_DRIVES_H
-#define SEARCHWIN_DRIVES_H
+#ifndef SUPERFIND_DRIVES_H
+#define SUPERFIND_DRIVES_H
 
 #include "common.h"
 
@@ -53,4 +53,4 @@ uint64_t drives_get_active_mask(const DriveManager *dm, bool virtual_only);
 /* Human-readable Korean drive type string */
 const wchar_t *drives_kind_label(const DriveSource *ds);
 
-#endif /* SEARCHWIN_DRIVES_H */
+#endif /* SUPERFIND_DRIVES_H */

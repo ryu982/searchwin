@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_PAYLOAD_FMT_H
-#define SEARCHWIN_PAYLOAD_FMT_H
+#ifndef SUPERFIND_PAYLOAD_FMT_H
+#define SUPERFIND_PAYLOAD_FMT_H
 
 #define SWPKG_MAGIC         0x504B5753u /* 'SWKP' */
 #define SWPKG_VERSION       1u
@@ -8,9 +8,9 @@
 #define IDI_SETUP_ICON      101
 
 #define SW_APP_VERSION_W    L"1.0.0"
-#define SW_APP_NAME_W       L"SearchWin"
-#define SW_APP_DISPLAY_W    L"SearchWin (파일 & 가상드라이브 초고속 검색)"
-#define SW_APP_PUBLISHER_W  L"SearchWin Project"
+#define SW_APP_NAME_W       L"SuperFind"
+#define SW_APP_DISPLAY_W    L"SuperFind (파일 & 가상드라이브 초고속 검색)"
+#define SW_APP_PUBLISHER_W  L"SuperFind Project"
 
 #ifndef RC_INVOKED
 #ifndef UNICODE
@@ -59,4 +59,4 @@ static inline uint32_t swpkg_crc32(const void *data, size_t len) {
 }
 #endif /* RC_INVOKED */
 
-#endif /* SEARCHWIN_PAYLOAD_FMT_H */
+#endif /* SUPERFIND_PAYLOAD_FMT_H */

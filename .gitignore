@@ -1,5 +1,5 @@
 # =============================================================================
-# SearchWin .gitignore — Exclude build outputs, personal/machine data & secrets
+# SuperFind .gitignore — Exclude build outputs, personal/machine data & secrets
 # =============================================================================
 
 # Build outputs & release packages (distribute via GitHub Releases, not Git)
@@ -27,6 +27,8 @@ x86/
 *.7z
 
 # Runtime index cache, user settings & personal machine paths
+SuperFind.db
+SuperFind.db.tmp
 SearchWin.db
 SearchWin.db.tmp
 *.db

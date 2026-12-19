@@ -96,7 +96,7 @@ static inline int sdpi(const SettingsDlgState *st, int px) {
 }
 
 /* =========================================================================
- * Custom Interactive Hotkey Capture Box (SearchWinHotkeyBox)
+ * Custom Interactive Hotkey Capture Box (SuperFindHotkeyBox)
  * ========================================================================= */
 
 static LRESULT CALLBACK hotkey_box_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -369,10 +369,10 @@ static LRESULT CALLBACK settings_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LP
 
             /* ---- TAB 0: General & Global Hotkey ---- */
             add_ctrl(st, 0, 0, L"BUTTON", L"전역 호출 단축키", BS_GROUPBOX, 28, 48, 488, 122, 0, st->fontBold);
-            st->chkHkEnable = add_ctrl(st, 0, 0, L"BUTTON", L"다른 프로그램 사용 중에도 전역 단축키로 SearchWin 호출",
+            st->chkHkEnable = add_ctrl(st, 0, 0, L"BUTTON", L"다른 프로그램 사용 중에도 전역 단축키로 SuperFind 호출",
                                        BS_AUTOCHECKBOX | WS_TABSTOP, 44, 72, 440, 22, IDS_CHK_HK_ENABLE, st->fontReg);
             add_ctrl(st, 0, 0, L"STATIC", L"호출 단축키:", SS_LEFT, 44, 106, 86, 22, 0, st->fontReg);
-            st->hkBox = add_ctrl(st, 0, 0, L"SearchWinHotkeyBox", L"", WS_TABSTOP, 134, 101, 186, 28, IDS_HK_CAPTURE, st->fontBold);
+            st->hkBox = add_ctrl(st, 0, 0, L"SuperFindHotkeyBox", L"", WS_TABSTOP, 134, 101, 186, 28, IDS_HK_CAPTURE, st->fontBold);
             st->btnHkDef = add_ctrl(st, 0, 0, L"BUTTON", L"기본값", BS_PUSHBUTTON | WS_TABSTOP,
                                     328, 101, 88, 28, IDS_BTN_HK_DEFAULT, st->fontSmall);
             st->btnHkClear = add_ctrl(st, 0, 0, L"BUTTON", L"지우기", BS_PUSHBUTTON | WS_TABSTOP,
@@ -381,13 +381,13 @@ static LRESULT CALLBACK settings_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LP
                      SS_LEFT, 44, 140, 456, 20, 0, st->fontSmall);
 
             add_ctrl(st, 0, 0, L"BUTTON", L"시작 및 창 동작", BS_GROUPBOX, 28, 182, 488, 178, 0, st->fontBold);
-            st->chkAutostart = add_ctrl(st, 0, 0, L"BUTTON", L"Windows 시작 시 SearchWin 자동 실행",
+            st->chkAutostart = add_ctrl(st, 0, 0, L"BUTTON", L"Windows 시작 시 SuperFind 자동 실행",
                                         BS_AUTOCHECKBOX | WS_TABSTOP, 44, 210, 440, 24, IDS_CHK_AUTOSTART, st->fontReg);
             st->chkStartMin  = add_ctrl(st, 0, 0, L"BUTTON", L"시작 시 시스템 트레이로 최소화하여 백그라운드 실행",
                                         BS_AUTOCHECKBOX | WS_TABSTOP, 44, 242, 440, 24, IDS_CHK_START_MIN, st->fontReg);
             st->chkMinTray   = add_ctrl(st, 0, 0, L"BUTTON", L"창 닫기(X) 버튼 클릭 시 종료 대신 시스템 트레이로 최소화",
                                         BS_AUTOCHECKBOX | WS_TABSTOP, 44, 274, 440, 24, IDS_CHK_MIN_TRAY, st->fontReg);
-            st->chkTopmost   = add_ctrl(st, 0, 0, L"BUTTON", L"SearchWin 창을 항상 다른 창 맨 위에 고정 (Always on Top)",
+            st->chkTopmost   = add_ctrl(st, 0, 0, L"BUTTON", L"SuperFind 창을 항상 다른 창 맨 위에 고정 (Always on Top)",
                                         BS_AUTOCHECKBOX | WS_TABSTOP, 44, 306, 440, 24, IDS_CHK_TOPMOST, st->fontReg);
 
             /* ---- TAB 1: Search Behavior ---- */
@@ -582,7 +582,7 @@ bool settings_ui_show(
         hkc.lpfnWndProc = hotkey_box_proc;
         hkc.hInstance = hInst;
         hkc.hCursor = LoadCursorW(NULL, IDC_IBEAM);
-        hkc.lpszClassName = L"SearchWinHotkeyBox";
+        hkc.lpszClassName = L"SuperFindHotkeyBox";
         RegisterClassExW(&hkc);
 
         WNDCLASSEXW wc;
@@ -592,7 +592,7 @@ bool settings_ui_show(
         wc.lpfnWndProc = settings_wnd_proc;
         wc.hInstance = hInst;
         wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
-        wc.lpszClassName = L"SearchWinSettingsWndClass";
+        wc.lpszClassName = L"SuperFindSettingsWndClass";
         RegisterClassExW(&wc);
         classes_reg = true;
     }
@@ -633,8 +633,8 @@ bool settings_ui_show(
 
     HWND hwndDlg = CreateWindowExW(
         dlg_ex_style,
-        L"SearchWinSettingsWndClass",
-        L"SearchWin 환경설정",
+        L"SuperFindSettingsWndClass",
+        L"SuperFind 환경설정",
         WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN,
         px, py, dlg_w, dlg_h,
         hwndParent, NULL, hInst, NULL
@@ -646,7 +646,7 @@ bool settings_ui_show(
 
         MSG msg;
         while (!st.closed && GetMessageW(&msg, NULL, 0, 0) > 0) {
-            /* Let SearchWinHotkeyBox capture raw keys when focused; otherwise handle Esc/Dialog nav */
+            /* Let SuperFindHotkeyBox capture raw keys when focused; otherwise handle Esc/Dialog nav */
             if (GetFocus() == st.hkBox) {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);

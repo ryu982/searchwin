@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_WATCHER_H
-#define SEARCHWIN_WATCHER_H
+#ifndef SUPERFIND_WATCHER_H
+#define SUPERFIND_WATCHER_H
 
 #include "common.h"
 #include "index.h"
@@ -20,4 +20,4 @@ LiveWatcher *watcher_start(FileIndex *idx, HWND notify_hwnd);
  */
 void watcher_stop(LiveWatcher *w, DWORD wait_ms);
 
-#endif /* SEARCHWIN_WATCHER_H */
+#endif /* SUPERFIND_WATCHER_H */

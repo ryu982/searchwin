@@ -17,12 +17,12 @@ BEGIN
     BEGIN
         BLOCK "041204b0"
         BEGIN
-            VALUE "CompanyName", "SearchWin Project"
-            VALUE "FileDescription", "SearchWin 제거 프로그램"
+            VALUE "CompanyName", "SuperFind Project"
+            VALUE "FileDescription", "SuperFind 제거 프로그램"
             VALUE "FileVersion", "1.0.0.0"
             VALUE "InternalName", "Uninstall.exe"
             VALUE "OriginalFilename", "Uninstall.exe"
-            VALUE "ProductName", "SearchWin"
+            VALUE "ProductName", "SuperFind"
             VALUE "ProductVersion", "1.0.0.0"
         END
     END

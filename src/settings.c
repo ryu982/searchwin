@@ -1,7 +1,7 @@
 #include "settings.h"
 
 #define RUN_REG_SUBKEY  L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
-#define RUN_REG_VALUE   L"SearchWin"
+#define RUN_REG_VALUE   L"SuperFind"
 
 void settings_set_defaults(AppSettings *s) {
     if (!s) return;

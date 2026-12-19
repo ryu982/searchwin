@@ -37,17 +37,17 @@ set "LIBS=user32.lib gdi32.lib comctl32.lib comdlg32.lib shell32.lib shlwapi.lib
 set "LFLAGS=/LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO"
 set "GUI_DELAY=/DELAYLOAD:ole32.dll /DELAYLOAD:comdlg32.dll"
 
-echo [2/3] Compiling SearchWin.exe (Win32 Native GUI)...
-cl.exe %CFLAGS% src\main.c src\ui.c src\settings.c src\settings_ui.c src\drives.c src\index.c src\watcher.c src\search.c /Fe"SearchWin.exe" /link %LFLAGS% %GUI_DELAY% /SUBSYSTEM:WINDOWS build\resource.res %LIBS%
+echo [2/3] Compiling SuperFind.exe (Win32 Native GUI)...
+cl.exe %CFLAGS% src\main.c src\ui.c src\settings.c src\settings_ui.c src\drives.c src\index.c src\watcher.c src\search.c /Fe"SuperFind.exe" /link %LFLAGS% %GUI_DELAY% /SUBSYSTEM:WINDOWS build\resource.res %LIBS%
 if errorlevel 1 exit /b 1
 
-echo [3/3] Compiling sw.exe (Fast CLI Companion)...
-cl.exe %CFLAGS% src\sw_cli.c src\drives.c src\index.c src\search.c /Fe"sw.exe" /link %LFLAGS% /SUBSYSTEM:CONSOLE %LIBS%
+echo [3/3] Compiling sf.exe (Fast CLI Companion)...
+cl.exe %CFLAGS% src\sf_cli.c src\drives.c src\index.c src\search.c /Fe"sf.exe" /link %LFLAGS% /SUBSYSTEM:CONSOLE %LIBS%
 if errorlevel 1 exit /b 1
 
 echo.
 echo [BUILD SUCCESS]
-for %%F in (SearchWin.exe sw.exe) do (
+for %%F in (SuperFind.exe sf.exe) do (
     echo   - %%F  ^(%%~zF bytes^)
 )
 exit /b 0

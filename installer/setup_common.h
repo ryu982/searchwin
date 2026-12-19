@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_SETUP_COMMON_H
-#define SEARCHWIN_SETUP_COMMON_H
+#ifndef SUPERFIND_SETUP_COMMON_H
+#define SUPERFIND_SETUP_COMMON_H
 
 #ifndef UNICODE
 #define UNICODE
@@ -24,8 +24,8 @@
 #define SW_IDM_TRAY_EXIT 2104
 
 #define SW_RUN_REG_KEY       L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
-#define SW_RUN_REG_VAL       L"SearchWin"
-#define SW_UNINSTALL_REG_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SearchWin"
+#define SW_RUN_REG_VAL       L"SuperFind"
+#define SW_UNINSTALL_REG_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SuperFind"
 #define SW_ENV_REG_KEY       L"Environment"
 
 #ifndef DWMWA_WINDOW_CORNER_PREFERENCE
@@ -42,11 +42,11 @@ static inline void sw_trim_trailing_slash(wchar_t *path) {
 static inline bool sw_get_default_install_dir(wchar_t *out, size_t cap) {
     wchar_t local_app[MAX_PATH] = {0};
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, local_app)) && local_app[0]) {
-        _snwprintf(out, cap, L"%s\\Programs\\SearchWin", local_app);
+        _snwprintf(out, cap, L"%s\\Programs\\SuperFind", local_app);
         out[cap - 1] = L'\0';
         return true;
     }
-    wcsncpy(out, L"C:\\SearchWin", cap - 1);
+    wcsncpy(out, L"C:\\SuperFind", cap - 1);
     out[cap - 1] = L'\0';
     return true;
 }
@@ -54,7 +54,7 @@ static inline bool sw_get_default_install_dir(wchar_t *out, size_t cap) {
 static inline bool sw_get_start_menu_dir(wchar_t *out, size_t cap) {
     wchar_t programs[MAX_PATH] = {0};
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PROGRAMS, NULL, 0, programs)) && programs[0]) {
-        _snwprintf(out, cap, L"%s\\SearchWin", programs);
+        _snwprintf(out, cap, L"%s\\SuperFind", programs);
         out[cap - 1] = L'\0';
         return true;
     }
@@ -64,16 +64,21 @@ static inline bool sw_get_start_menu_dir(wchar_t *out, size_t cap) {
 static inline bool sw_get_desktop_shortcut_path(wchar_t *out, size_t cap) {
     wchar_t desk[MAX_PATH] = {0};
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, desk)) && desk[0]) {
-        _snwprintf(out, cap, L"%s\\SearchWin.lnk", desk);
+        _snwprintf(out, cap, L"%s\\SuperFind.lnk", desk);
         out[cap - 1] = L'\0';
         return true;
     }
     return false;
 }
 
-static inline bool sw_stop_running_searchwin(void) {
+static inline bool sw_stop_running_superfind(void) {
+    static const wchar_t *const classes[] = { L"SuperFindMainWndClass", L"SearchWinMainWndClass" };
     for (int attempt = 0; attempt < 3; attempt++) {
-        HWND hwnd = FindWindowW(L"SearchWinMainWndClass", NULL);
+        HWND hwnd = NULL;
+        for (size_t c = 0; c < SW_ARRAY_LEN(classes); c++) {
+            hwnd = FindWindowW(classes[c], NULL);
+            if (hwnd) break;
+        }
         if (!hwnd) return true;
 
         DWORD pid = 0;
@@ -92,7 +97,7 @@ static inline bool sw_stop_running_searchwin(void) {
         }
         Sleep(80);
     }
-    return FindWindowW(L"SearchWinMainWndClass", NULL) == NULL;
+    return FindWindowW(L"SuperFindMainWndClass", NULL) == NULL;
 }
 
 static inline bool sw_create_shortcut(
@@ -280,4 +285,4 @@ static inline bool sw_wcs_has_flag(const wchar_t *cmd, const wchar_t *flag) {
     return false;
 }
 
-#endif /* SEARCHWIN_SETUP_COMMON_H */
+#endif /* SUPERFIND_SETUP_COMMON_H */

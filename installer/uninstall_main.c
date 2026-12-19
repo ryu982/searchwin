@@ -39,8 +39,8 @@ static void get_self_install_dir(wchar_t *out, size_t cap) {
 }
 
 static bool perform_uninstall(const wchar_t *install_dir, bool purge_data) {
-    /* 1. Stop running SearchWin cleanly */
-    sw_stop_running_searchwin();
+    /* 1. Stop running SuperFind cleanly */
+    sw_stop_running_superfind();
 
     /* 2. Remove auto-start and Add/Remove Programs entries */
     sw_set_autostart_reg(NULL, false);
@@ -61,7 +61,7 @@ static bool perform_uninstall(const wchar_t *install_dir, bool purge_data) {
 
     /* 5. Remove installed application files */
     static const wchar_t *const files[] = {
-        L"SearchWin.exe", L"sw.exe", L"README.md"
+        L"SuperFind.exe", L"sf.exe", L"README.md"
     };
     for (size_t i = 0; i < SW_ARRAY_LEN(files); i++) {
         wchar_t fp[MAX_PATH + 32];
@@ -75,7 +75,7 @@ static bool perform_uninstall(const wchar_t *install_dir, bool purge_data) {
         wchar_t local_app[MAX_PATH] = {0};
         if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, local_app)) && local_app[0]) {
             wchar_t data_dir[MAX_PATH + 32];
-            _snwprintf(data_dir, SW_ARRAY_LEN(data_dir), L"%s\\SearchWin", local_app);
+            _snwprintf(data_dir, SW_ARRAY_LEN(data_dir), L"%s\\SuperFind", local_app);
             sw_delete_dir_recursive(data_dir);
         }
     }
@@ -122,7 +122,7 @@ static LRESULT CALLBACK uninst_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
 
             g_un.chkPurge = CreateWindowExW(
                 0, L"BUTTON",
-                L"검색 캐시 DB 및 사용자 설정(%LOCALAPPDATA%\\SearchWin)도 함께 삭제",
+                L"검색 캐시 DB 및 사용자 설정(%LOCALAPPDATA%\\SuperFind)도 함께 삭제",
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                 udpi(24), udpi(148), udpi(420), udpi(24), hwnd, (HMENU)IDU_CHK_PURGE, g_un.hInst, NULL
             );
@@ -169,12 +169,12 @@ static LRESULT CALLBACK uninst_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPAR
             HGDIOBJ oldF = SelectObject(hdc, g_un.fontTitle);
             SetTextColor(hdc, RGB(24, 28, 36));
             RECT rt = { udpi(66), udpi(14), rc.right - udpi(16), udpi(40) };
-            DrawTextW(hdc, L"SearchWin 제거", -1, &rt, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(hdc, L"SuperFind 제거", -1, &rt, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
             SelectObject(hdc, g_un.fontSmall);
             SetTextColor(hdc, RGB(92, 100, 114));
             RECT rs = { udpi(66), udpi(38), rc.right - udpi(16), udpi(56) };
-            DrawTextW(hdc, L"컴퓨터에서 SearchWin을 완전히 제거합니다.", -1, &rs, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(hdc, L"컴퓨터에서 SuperFind를 완전히 제거합니다.", -1, &rs, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
             SelectObject(hdc, oldF);
             EndPaint(hwnd, &ps);
@@ -265,7 +265,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     wc.hIcon = g_un.hIcon;
     wc.hIconSm = g_un.hIcon;
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
-    wc.lpszClassName = L"SearchWinUninstallWnd";
+    wc.lpszClassName = L"SuperFindUninstallWnd";
     RegisterClassExW(&wc);
 
     int w = udpi(472);
@@ -274,7 +274,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
 
     HWND hwnd = CreateWindowExW(
-        0, L"SearchWinUninstallWnd", L"SearchWin 제거",
+        0, L"SuperFindUninstallWnd", L"SuperFind 제거",
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN,
         x, y, w, h, NULL, NULL, hInstance, NULL
     );
@@ -297,7 +297,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 
     if (g_un.confirmed) {
         perform_uninstall(install_dir, g_un.purgeData);
-        MessageBoxW(NULL, L"SearchWin이 정상적으로 제거되었습니다.", L"SearchWin 제거 완료", MB_ICONINFORMATION);
+        MessageBoxW(NULL, L"SuperFind가 정상적으로 제거되었습니다.", L"SuperFind 제거 완료", MB_ICONINFORMATION);
     }
     return 0;
 }

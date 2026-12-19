@@ -1,20 +1,20 @@
-# SearchWin
+# SuperFind
 
 Windows에서 PC와 가상 드라이브의 파일·폴더를 한 번에 찾는 프로그램입니다. Google Drive나 NAVER WORKS Drive를 탐색기에 연결해 두면, 어느 드라이브에 저장했는지 몰라도 이름으로 찾을 수 있습니다. **파일명과 경로**를 검색하며 문서 본문은 검색하지 않습니다.
 
 ## 다운로드
 
-[SearchWin v1.0.0 · Windows x64](https://github.com/ryu982/searchwin/releases/tag/v1.0.0)
+[SuperFind v1.0.0 · Windows x64](https://github.com/ryu982/superfind/releases/tag/v1.0.0)
 
 | 용도 | 다운로드 | 사용 방법 |
 | --- | --- | --- |
-| 설치형 | [SearchWin-Setup-1.0.0-x64.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/SearchWin-Setup-1.0.0-x64.exe) | 시작 메뉴와 바탕화면 바로가기, Windows 시작 시 자동 실행, 명령줄 도구의 PATH 등록 여부를 선택합니다. |
-| 무설치형 | [SearchWin.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/SearchWin.exe) | 원하는 폴더에 저장하고 바로 실행합니다. |
-| 명령줄 | [sw.exe](https://github.com/ryu982/searchwin/releases/download/v1.0.0/sw.exe) | PowerShell이나 명령 프롬프트에서 검색합니다. 설치형에도 포함됩니다. |
+| 설치형 | [SuperFind-Setup-1.0.0-x64.exe](https://github.com/ryu982/superfind/releases/download/v1.0.0/SuperFind-Setup-1.0.0-x64.exe) | 시작 메뉴와 바탕화면 바로가기, Windows 시작 시 자동 실행, 명령줄 도구의 PATH 등록 여부를 선택합니다. |
+| 무설치형 | [SuperFind.exe](https://github.com/ryu982/superfind/releases/download/v1.0.0/SuperFind.exe) | 원하는 폴더에 저장하고 바로 실행합니다. |
+| 명령줄 | [sf.exe](https://github.com/ryu982/superfind/releases/download/v1.0.0/sf.exe) | PowerShell이나 명령 프롬프트에서 검색합니다. 설치형에도 포함됩니다. |
 
 ## 처음 사용할 때
 
-1. SearchWin을 실행합니다. 창이 보이지 않으면 **Ctrl + Shift + F**를 눌러 시스템 트레이에 있는 검색창을 엽니다.
+1. SuperFind를 실행합니다. 창이 보이지 않으면 **Ctrl + Shift + F**를 눌러 시스템 트레이에 있는 검색창을 엽니다.
 2. 검색창에 `계약서 ext:hwp;hwpx;pdf !초안`을 입력해 보세요. 이름에 ‘계약서’가 들어간 한글·PDF 파일 중 ‘초안’이 들어간 파일은 제외됩니다. 처음에는 파일 목록을 만드는 동안 검색 결과가 늘어납니다.
 3. 결과를 선택하고 **Enter**를 누르면 파일이 열립니다. **Ctrl + Enter**를 누르면 탐색기에서 해당 파일의 위치를 확인할 수 있습니다.
 
@@ -58,25 +58,25 @@ Windows에서 PC와 가상 드라이브의 파일·폴더를 한 번에 찾는 �
 
 ## 명령줄에서 검색하기
 
-`sw.exe`가 있는 폴더에서 PowerShell을 열고 실행합니다. 기본 출력은 최대 50개입니다.
+`sf.exe`가 있는 폴더에서 PowerShell을 열고 실행합니다. 기본 출력은 최대 50개입니다.
 
 ```powershell
-.\sw.exe --drives
-.\sw.exe --virtual "보고서 ext:pdf"
-.\sw.exe --limit 10 "계약서 ext:hwp;hwpx !초안"
+.\sf.exe --drives
+.\sf.exe --virtual "보고서 ext:pdf"
+.\sf.exe --limit 10 "계약서 ext:hwp;hwpx !초안"
 ```
 
 `--reindex`는 전체 색인을 다시 만들어 저장하고, `--bench`는 색인과 검색 성능을 측정합니다.
 
 ## 동작 원리와 빌드
 
-SearchWin은 C11과 Win32 API로 작성했습니다. 일반 권한에서는 폴더를 병렬로 읽어 색인을 만듭니다. 관리자 권한으로 실행하면 지원되는 로컬 NTFS 드라이브에서 MFT와 USN 저널을 이용해 파일 목록을 읽습니다. 가상 드라이브에서는 폴더 목록과 파일 정보를 읽습니다.
+SuperFind는 C11과 Win32 API로 작성했습니다. 일반 권한에서는 폴더를 병렬로 읽어 색인을 만듭니다. 관리자 권한으로 실행하면 지원되는 로컬 NTFS 드라이브에서 MFT와 USN 저널을 이용해 파일 목록을 읽습니다. 가상 드라이브에서는 폴더 목록과 파일 정보를 읽습니다.
 
-색인은 `%LOCALAPPDATA%\SearchWin\SearchWin.db`에 저장해 다음 실행 때 다시 사용합니다. 무설치형도 같은 위치에 색인을 저장합니다.
+색인은 `%LOCALAPPDATA%\SuperFind\SuperFind.db`에 저장해 다음 실행 때 다시 사용합니다. 무설치형도 같은 위치에 색인을 저장합니다.
 
 Windows에서 Visual Studio C++ Build Tools와 Windows SDK를 설치한 뒤 프로젝트 최상위 폴더에서 필요한 명령을 실행합니다.
 
 | 명령 | 생성 파일 |
 | --- | --- |
-| `build.bat` | `SearchWin.exe`, `sw.exe` |
-| `build_installer.bat` | 실행 파일과 설치 프로그램 `dist\SearchWin-Setup-1.0.0-x64.exe` |
+| `build.bat` | `SuperFind.exe`, `sf.exe` |
+| `build_installer.bat` | 실행 파일과 설치 프로그램 `dist\SuperFind-Setup-1.0.0-x64.exe` |

@@ -18,12 +18,12 @@ BEGIN
     BEGIN
         BLOCK "041204b0"
         BEGIN
-            VALUE "CompanyName", "SearchWin Project"
-            VALUE "FileDescription", "SearchWin 설치 프로그램 (x64)"
+            VALUE "CompanyName", "SuperFind Project"
+            VALUE "FileDescription", "SuperFind 설치 프로그램 (x64)"
             VALUE "FileVersion", "1.0.0.0"
-            VALUE "InternalName", "SearchWin-Setup.exe"
-            VALUE "OriginalFilename", "SearchWin-Setup-1.0.0-x64.exe"
-            VALUE "ProductName", "SearchWin"
+            VALUE "InternalName", "SuperFind-Setup.exe"
+            VALUE "OriginalFilename", "SuperFind-Setup-1.0.0-x64.exe"
+            VALUE "ProductName", "SuperFind"
             VALUE "ProductVersion", "1.0.0.0"
         END
     END

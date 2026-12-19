@@ -3,10 +3,10 @@
   <assemblyIdentity
     version="1.0.0.0"
     processorArchitecture="amd64"
-    name="SearchWin.Native.FileSearch"
+    name="SuperFind.Native.FileSearch"
     type="win32"
   />
-  <description>SearchWin - Ultra-Fast Windows &amp; Virtual Drive File Search</description>
+  <description>SuperFind - Ultra-Fast Windows &amp; Virtual Drive File Search</description>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity

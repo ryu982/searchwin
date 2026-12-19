@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_SEARCH_H
-#define SEARCHWIN_SEARCH_H
+#ifndef SUPERFIND_SEARCH_H
+#define SUPERFIND_SEARCH_H
 
 #include "common.h"
 #include "index.h"
@@ -55,4 +55,4 @@ void search_sort_results(
 
 void search_result_destroy(SearchResult *res);
 
-#endif /* SEARCHWIN_SEARCH_H */
+#endif /* SUPERFIND_SEARCH_H */

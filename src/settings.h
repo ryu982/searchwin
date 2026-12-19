@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_SETTINGS_H
-#define SEARCHWIN_SETTINGS_H
+#ifndef SUPERFIND_SETTINGS_H
+#define SUPERFIND_SETTINGS_H
 
 #include "common.h"
 
@@ -34,12 +34,12 @@ typedef struct AppSettings {
 /* Initialize AppSettings with defaults (Ctrl+Shift+F global hotkey, etc.) */
 void settings_set_defaults(AppSettings *s);
 
-/* Load/Save from %LOCALAPPDATA%\SearchWin\settings.ini */
+/* Load/Save from %LOCALAPPDATA%\SuperFind\settings.ini */
 void settings_get_ini_path(wchar_t *out, size_t cap);
 void settings_load(AppSettings *s);
 bool settings_save(const AppSettings *s);
 
-/* Sync HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SearchWin */
+/* Sync HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SuperFind */
 bool settings_apply_autostart(bool enable, bool start_minimized);
 bool settings_query_autostart(void);
 
@@ -49,4 +49,4 @@ void settings_format_hotkey(UINT mods, UINT vk, wchar_t *out, size_t cap);
 /* Validate whether a virtual key is acceptable as a global hotkey trigger */
 bool settings_is_valid_hotkey_vk(UINT vk);
 
-#endif /* SEARCHWIN_SETTINGS_H */
+#endif /* SUPERFIND_SETTINGS_H */

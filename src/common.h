@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_COMMON_H
-#define SEARCHWIN_COMMON_H
+#ifndef SUPERFIND_COMMON_H
+#define SUPERFIND_COMMON_H
 
 #ifndef UNICODE
 #define UNICODE
@@ -137,7 +137,7 @@ static inline bool sw_is_elevated(void) {
 static inline void sw_get_appdata_dir(wchar_t *out, size_t cap) {
     wchar_t base[MAX_PATH] = {0};
     if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, base)) && base[0]) {
-        _snwprintf(out, cap, L"%s\\SearchWin", base);
+        _snwprintf(out, cap, L"%s\\SuperFind", base);
         CreateDirectoryW(out, NULL);
         return;
     }
@@ -184,4 +184,4 @@ static inline void sw_format_filetime(uint64_t ft_u64, wchar_t *out, size_t cap)
     }
 }
 
-#endif /* SEARCHWIN_COMMON_H */
+#endif /* SUPERFIND_COMMON_H */

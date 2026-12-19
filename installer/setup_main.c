@@ -85,7 +85,7 @@ static bool register_uninstall_entry(const wchar_t *install_dir, uint32_t total_
     wchar_t exe_icon[MAX_PATH + 32];
     wchar_t uninst_cmd[MAX_PATH + 32];
     wchar_t quiet_cmd[MAX_PATH + 48];
-    _snwprintf(exe_icon, SW_ARRAY_LEN(exe_icon), L"%s\\SearchWin.exe,0", install_dir);
+    _snwprintf(exe_icon, SW_ARRAY_LEN(exe_icon), L"%s\\SuperFind.exe,0", install_dir);
     _snwprintf(uninst_cmd, SW_ARRAY_LEN(uninst_cmd), L"\"%s\\Uninstall.exe\"", install_dir);
     _snwprintf(quiet_cmd, SW_ARRAY_LEN(quiet_cmd), L"\"%s\\Uninstall.exe\" /S", install_dir);
 
@@ -149,9 +149,9 @@ static bool perform_install(const InstallOpts *opts, wchar_t *err_msg, size_t er
         return false;
     }
 
-    /* 2. Stop any previously running SearchWin instance cleanly */
-    ui_set_progress(25, L"실행 중인 SearchWin 종료 확인 중...");
-    sw_stop_running_searchwin();
+    /* 2. Stop any previously running SuperFind instance cleanly */
+    ui_set_progress(25, L"실행 중인 SuperFind 종료 확인 중...");
+    sw_stop_running_superfind();
 
     /* 3. Create target installation directory */
     ui_set_progress(35, L"설치 폴더 생성 중...");
@@ -229,7 +229,7 @@ static bool perform_install(const InstallOpts *opts, wchar_t *err_msg, size_t er
 
     wchar_t exe_path[MAX_PATH + 32];
     wchar_t uninst_path[MAX_PATH + 32];
-    _snwprintf(exe_path, SW_ARRAY_LEN(exe_path), L"%s\\SearchWin.exe", dir);
+    _snwprintf(exe_path, SW_ARRAY_LEN(exe_path), L"%s\\SuperFind.exe", dir);
     _snwprintf(uninst_path, SW_ARRAY_LEN(uninst_path), L"%s\\Uninstall.exe", dir);
 
     /* 6. Shortcuts, PATH, Auto-start, Add/Remove Programs */
@@ -241,12 +241,12 @@ static bool perform_install(const InstallOpts *opts, wchar_t *err_msg, size_t er
             SHCreateDirectoryExW(NULL, sm_dir, NULL);
             wchar_t lnk_app[MAX_PATH + 32];
             wchar_t lnk_un[MAX_PATH + 32];
-            _snwprintf(lnk_app, SW_ARRAY_LEN(lnk_app), L"%s\\SearchWin.lnk", sm_dir);
-            _snwprintf(lnk_un,  SW_ARRAY_LEN(lnk_un),  L"%s\\SearchWin 제거.lnk", sm_dir);
+            _snwprintf(lnk_app, SW_ARRAY_LEN(lnk_app), L"%s\\SuperFind.lnk", sm_dir);
+            _snwprintf(lnk_un,  SW_ARRAY_LEN(lnk_un),  L"%s\\SuperFind 제거.lnk", sm_dir);
             sw_create_shortcut(exe_path, L"--show", dir, lnk_app,
-                               L"SearchWin — 초고속 파일 & 가상드라이브 검색", exe_path);
+                               L"SuperFind — 초고속 파일 & 가상드라이브 검색", exe_path);
             sw_create_shortcut(uninst_path, NULL, dir, lnk_un,
-                               L"SearchWin 제거", uninst_path);
+                               L"SuperFind 제거", uninst_path);
         }
     }
 
@@ -254,7 +254,7 @@ static bool perform_install(const InstallOpts *opts, wchar_t *err_msg, size_t er
         wchar_t desk_lnk[MAX_PATH] = {0};
         if (sw_get_desktop_shortcut_path(desk_lnk, SW_ARRAY_LEN(desk_lnk))) {
             sw_create_shortcut(exe_path, L"--show", dir, desk_lnk,
-                               L"SearchWin — 초고속 파일 & 가상드라이브 검색", exe_path);
+                               L"SuperFind — 초고속 파일 & 가상드라이브 검색", exe_path);
         }
     }
 
@@ -274,7 +274,7 @@ static bool perform_install(const InstallOpts *opts, wchar_t *err_msg, size_t er
     return true;
 }
 
-static void launch_installed_searchwin(const wchar_t *exe_path, bool in_tray) {
+static void launch_installed_superfind(const wchar_t *exe_path, bool in_tray) {
     if (!exe_path || !exe_path[0]) return;
     wchar_t dir[MAX_PATH];
     wcsncpy(dir, exe_path, SW_ARRAY_LEN(dir) - 1);
@@ -351,19 +351,19 @@ static LRESULT CALLBACK setup_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
                                           sdpi(20), sdpi(166), sdpi(504), sdpi(164), hwnd, NULL, g_su.hInst, NULL);
             SendMessageW(grpOpt, WM_SETFONT, (WPARAM)g_su.fontBold, TRUE);
 
-            g_su.chkStartMenu = CreateWindowExW(0, L"BUTTON", L"시작 메뉴에 SearchWin 바로가기 만들기",
+            g_su.chkStartMenu = CreateWindowExW(0, L"BUTTON", L"시작 메뉴에 SuperFind 바로가기 만들기",
                                                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                                 sdpi(36), sdpi(190), sdpi(470), sdpi(24), hwnd, (HMENU)IDC_CHK_STARTMENU, g_su.hInst, NULL);
-            g_su.chkDesktop   = CreateWindowExW(0, L"BUTTON", L"바탕화면에 SearchWin 바로가기 만들기",
+            g_su.chkDesktop   = CreateWindowExW(0, L"BUTTON", L"바탕화면에 SuperFind 바로가기 만들기",
                                                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                                 sdpi(36), sdpi(216), sdpi(470), sdpi(24), hwnd, (HMENU)IDC_CHK_DESKTOP, g_su.hInst, NULL);
-            g_su.chkAddPath   = CreateWindowExW(0, L"BUTTON", L"CLI 검색 도구(sw.exe)를 사용자 PATH 환경변수에 추가",
+            g_su.chkAddPath   = CreateWindowExW(0, L"BUTTON", L"CLI 검색 도구(sf.exe)를 사용자 PATH 환경변수에 추가",
                                                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                                 sdpi(36), sdpi(242), sdpi(470), sdpi(24), hwnd, (HMENU)IDC_CHK_ADDPATH, g_su.hInst, NULL);
             g_su.chkAutostart = CreateWindowExW(0, L"BUTTON", L"Windows 시작 시 자동 실행 (트레이 최소화 · 호출 키: Ctrl+Shift+F)",
                                                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                                 sdpi(36), sdpi(268), sdpi(470), sdpi(24), hwnd, (HMENU)IDC_CHK_AUTOSTART, g_su.hInst, NULL);
-            g_su.chkLaunch    = CreateWindowExW(0, L"BUTTON", L"설치 완료 후 SearchWin 바로 실행",
+            g_su.chkLaunch    = CreateWindowExW(0, L"BUTTON", L"설치 완료 후 SuperFind 바로 실행",
                                                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX | WS_TABSTOP,
                                                 sdpi(36), sdpi(294), sdpi(470), sdpi(24), hwnd, (HMENU)IDC_CHK_LAUNCH, g_su.hInst, NULL);
 
@@ -424,7 +424,7 @@ static LRESULT CALLBACK setup_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
             HGDIOBJ oldF = SelectObject(hdc, g_su.fontTitle);
             SetTextColor(hdc, RGB(15, 92, 192));
             RECT rt = { sdpi(74), sdpi(14), rc.right - sdpi(20), sdpi(44) };
-            DrawTextW(hdc, L"SearchWin v" SW_APP_VERSION_W L" 설치 (x64)", -1, &rt, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(hdc, L"SuperFind v" SW_APP_VERSION_W L" 설치 (x64)", -1, &rt, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
             SelectObject(hdc, g_su.fontSub);
             SetTextColor(hdc, RGB(88, 96, 112));
@@ -458,18 +458,18 @@ static LRESULT CALLBACK setup_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
                 BROWSEINFOW bi;
                 ZeroMemory(&bi, sizeof(bi));
                 bi.hwndOwner = hwnd;
-                bi.lpszTitle = L"SearchWin을 설치할 폴더를 선택하세요:";
+                bi.lpszTitle = L"SuperFind를 설치할 폴더를 선택하세요:";
                 bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE | BIF_USENEWUI;
                 PIDLIST_ABSOLUTE pidl = SHBrowseForFolderW(&bi);
                 if (pidl) {
                     wchar_t picked[MAX_PATH] = {0};
                     if (SHGetPathFromIDListW(pidl, picked) && picked[0]) {
                         sw_trim_trailing_slash(picked);
-                        /* Append \SearchWin if user picked a parent folder like C:\Tools */
+                        /* Append \SuperFind if user picked a parent folder like C:\Tools */
                         const wchar_t *tail = wcsrchr(picked, L'\\');
-                        if (!tail || _wcsicmp(tail + 1, L"SearchWin") != 0) {
+                        if (!tail || _wcsicmp(tail + 1, L"SuperFind") != 0) {
                             wchar_t with_sub[MAX_PATH];
-                            _snwprintf(with_sub, SW_ARRAY_LEN(with_sub), L"%s\\SearchWin", picked);
+                            _snwprintf(with_sub, SW_ARRAY_LEN(with_sub), L"%s\\SuperFind", picked);
                             SetWindowTextW(g_su.editDir, with_sub);
                         } else {
                             SetWindowTextW(g_su.editDir, picked);
@@ -507,7 +507,7 @@ static LRESULT CALLBACK setup_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
                 } else {
                     ui_set_progress(0, L"설치에 실패했습니다. 오류 내용을 확인해 주세요.");
                     MessageBoxW(hwnd, err[0] ? err : L"설치 중 알 수 없는 오류가 발생했습니다.",
-                                L"SearchWin 설치 오류", MB_ICONERROR);
+                                L"SuperFind 설치 오류", MB_ICONERROR);
                     EnableWindow(g_su.btnInstall, TRUE);
                     EnableWindow(g_su.btnCancel,  TRUE);
                     EnableWindow(g_su.editDir,    TRUE);
@@ -548,7 +548,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
         wchar_t err[512] = {0};
         bool ok = perform_install(&g_su.opts, err, SW_ARRAY_LEN(err));
         if (ok && g_su.opts.launch_after) {
-            launch_installed_searchwin(g_su.installedExe, g_su.opts.launch_in_tray);
+            launch_installed_superfind(g_su.installedExe, g_su.opts.launch_in_tray);
         }
         CoUninitialize();
         return ok ? 0 : 1;
@@ -577,7 +577,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     wc.hIcon = g_su.hIcon;
     wc.hIconSm = g_su.hIcon;
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
-    wc.lpszClassName = L"SearchWinSetupWnd";
+    wc.lpszClassName = L"SuperFindSetupWnd";
     RegisterClassExW(&wc);
 
     int w = sdpi(560);
@@ -586,7 +586,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
 
     HWND hwnd = CreateWindowExW(
-        0, L"SearchWinSetupWnd", L"SearchWin v" SW_APP_VERSION_W L" 설치",
+        0, L"SuperFindSetupWnd", L"SuperFind v" SW_APP_VERSION_W L" 설치",
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN,
         x, y, w, h, NULL, NULL, hInstance, NULL
     );
@@ -602,7 +602,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
     }
 
     if (g_su.installed && g_su.opts.launch_after) {
-        launch_installed_searchwin(g_su.installedExe, g_su.opts.launch_in_tray);
+        launch_installed_superfind(g_su.installedExe, g_su.opts.launch_in_tray);
     }
 
     DeleteObject(g_su.fontTitle);

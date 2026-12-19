@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_RESOURCE_H
-#define SEARCHWIN_RESOURCE_H
+#ifndef SUPERFIND_RESOURCE_H
+#define SUPERFIND_RESOURCE_H
 
 #define IDI_APP_ICON        101
 
@@ -67,4 +67,4 @@
 #define IDM_TRAY_REINDEX    2103
 #define IDM_TRAY_EXIT       2104
 
-#endif /* SEARCHWIN_RESOURCE_H */
+#endif /* SUPERFIND_RESOURCE_H */

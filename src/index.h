@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_INDEX_H
-#define SEARCHWIN_INDEX_H
+#ifndef SUPERFIND_INDEX_H
+#define SUPERFIND_INDEX_H
 
 #include "common.h"
 #include "drives.h"
@@ -166,7 +166,7 @@ bool       index_populate_all(
     void               *userdata
 );
 
-/* Convenience standalone full build (used by CLI sw.exe) */
+/* Convenience standalone full build (used by CLI sf.exe) */
 FileIndex *index_build_all(
     const DriveManager *dm,
     volatile LONG      *cancel_flag,
@@ -195,9 +195,9 @@ uint32_t index_upsert_live_path_meta(
 );
 void     index_remove_live_path(FileIndex *idx, uint8_t drive_id, const wchar_t *rel_path);
 
-/* Binary persistent cache DB (SearchWin.db) */
+/* Binary persistent cache DB (SuperFind.db) */
 void       index_get_default_db_path(wchar_t *out, size_t cap);
 bool       index_save_db(const FileIndex *idx, const wchar_t *db_path);
 FileIndex *index_load_db(const wchar_t *db_path);
 
-#endif /* SEARCHWIN_INDEX_H */
+#endif /* SUPERFIND_INDEX_H */

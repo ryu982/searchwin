@@ -159,8 +159,8 @@ static DWORD WINAPI watcher_thread_proc(LPVOID param) {
                         memcpy(rel, fni->FileName, (size_t)wlen * sizeof(wchar_t));
                         rel[wlen] = L'\0';
 
-                        /* Skip SearchWin's own DB files */
-                        if (!sw_wcs_icontains(rel, L"SearchWin.db")) {
+                        /* Skip SuperFind's own DB files */
+                        if (!sw_wcs_icontains(rel, L"SuperFind.db")) {
                             switch (fni->Action) {
                                 case FILE_ACTION_ADDED:
                                 case FILE_ACTION_RENAMED_NEW_NAME:

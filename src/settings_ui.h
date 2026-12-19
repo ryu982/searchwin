@@ -1,5 +1,5 @@
-#ifndef SEARCHWIN_SETTINGS_UI_H
-#define SEARCHWIN_SETTINGS_UI_H
+#ifndef SUPERFIND_SETTINGS_UI_H
+#define SUPERFIND_SETTINGS_UI_H
 
 #include "common.h"
 #include "settings.h"
@@ -19,4 +19,4 @@ bool settings_ui_show(
     void              *userdata
 );
 
-#endif /* SEARCHWIN_SETTINGS_UI_H */
+#endif /* SUPERFIND_SETTINGS_UI_H */

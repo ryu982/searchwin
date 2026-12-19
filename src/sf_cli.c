@@ -1,5 +1,5 @@
 /*
- * sw.exe — SearchWin CLI Companion Tool (like Everything's es.exe)
+ * sf.exe — SuperFind CLI Companion Tool (like Everything's es.exe)
  * Supports instant command-line searching across local & virtual drives,
  * index building (--reindex), drive inspection (--drives), and benchmarks (--bench).
  */
@@ -44,14 +44,14 @@ static void print_w(const wchar_t *ws) {
 
 static void print_usage(void) {
     print_w(
-        L"SearchWin CLI (sw.exe) — 초고속 로컬 & 가상드라이브 파일 검색 도구\n"
+        L"SuperFind CLI (sf.exe) — 초고속 로컬 & 가상드라이브 파일 검색 도구\n"
         L"사용법:\n"
-        L"  sw <검색어>               즉시 파일/폴더 검색 (Everything 문법 호환)\n"
-        L"  sw --virtual <검색어>     가상 드라이브(Google Drive, NAVER WORKS 등)에서만 검색\n"
-        L"  sw --limit <N> <검색어>   최대 N개 결과 출력 (기본값: 50)\n"
-        L"  sw --drives               감지된 로컬 및 가상 드라이브 목록 확인\n"
-        L"  sw --reindex              전체 드라이브 색인 새로 생성 및 캐시 저장\n"
-        L"  sw --bench                인덱싱/캐시 로드/검색 속도 벤치마크 실행\n"
+        L"  sf <검색어>               즉시 파일/폴더 검색 (Everything 문법 호환)\n"
+        L"  sf --virtual <검색어>     가상 드라이브(Google Drive, NAVER WORKS 등)에서만 검색\n"
+        L"  sf --limit <N> <검색어>   최대 N개 결과 출력 (기본값: 50)\n"
+        L"  sf --drives               감지된 로컬 및 가상 드라이브 목록 확인\n"
+        L"  sf --reindex              전체 드라이브 색인 새로 생성 및 캐시 저장\n"
+        L"  sf --bench                인덱싱/캐시 로드/검색 속도 벤치마크 실행\n"
     );
 }
 
@@ -134,14 +134,14 @@ int wmain(int argc, wchar_t **argv) {
         double ram_mb = ((double)cnt * sizeof(FileEntry) + (double)idx->total_str_bytes) / (1024.0 * 1024.0);
         wchar_t msg[512];
         _snwprintf(msg, SW_ARRAY_LEN(msg),
-                   L"[SearchWin 벤치마크]\n"
+                   L"[SuperFind 벤치마크]\n"
                    L"  - DB 즉시 로드 시간 : %.2f ms\n"
                    L"  - 색인 엔트리 수    : %u개 (파일 %ld, 폴더 %ld, 가상드라이브 파일 %ld)\n"
                    L"  - 인메모리 사용량   : %.2f MB (락 프리 페이지 아레나)\n",
                    load_ms, cnt, idx->total_files, idx->total_dirs, idx->virtual_files, ram_mb);
         print_w(msg);
 
-        const wchar_t *queries[] = { L"*.exe", L"virtual:", L"ext:pdf;docx;xlsx", L"searchwin" };
+        const wchar_t *queries[] = { L"*.exe", L"virtual:", L"ext:pdf;docx;xlsx", L"superfind" };
         for (size_t q = 0; q < SW_ARRAY_LEN(queries); q++) {
             SearchParams sp;
             ZeroMemory(&sp, sizeof(sp));
