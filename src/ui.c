@@ -89,7 +89,11 @@ typedef struct AppState {
 
     HIMAGELIST      sysImgList;
     int             folderIconIdx;
+    int             localDriveIconIdx;
+    int             virtualDriveIconIdx;
     int             defaultFileIconIdx;
+    int             sysIconW;
+    int             sysIconH;
     IconCacheSlot   iconCache[ICON_CACHE_SLOTS];
 
     /* Pure C Virtual ListView State (Zero comctl32 SysListView32 UIA hangs!) */
@@ -225,13 +229,40 @@ static void ensure_com_init(AppState *app) {
 static void icon_cache_init(AppState *app) {
     if (app->sysImgList) return;
     ensure_com_init(app);
+
+    /* Use a plain directory name (NOT "C:\\", which returns the C: drive icon!) to obtain the Windows folder icon */
     SHFILEINFOW sfi;
     ZeroMemory(&sfi, sizeof(sfi));
     app->sysImgList = (HIMAGELIST)SHGetFileInfoW(
-        L"C:\\", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
+        L"folder", FILE_ATTRIBUTE_DIRECTORY, &sfi, sizeof(sfi),
         SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
     );
     app->folderIconIdx = sfi.iIcon;
+
+    /* Prefer the official Windows Shell stock yellow folder icon (SIID_FOLDER) */
+    SHSTOCKICONINFO sii;
+    ZeroMemory(&sii, sizeof(sii));
+    sii.cbSize = sizeof(sii);
+    if (SUCCEEDED(SHGetStockIconInfo(SIID_FOLDER, SHGSI_SYSICONINDEX | SHGSI_SMALLICON, &sii)) &&
+        sii.iSysImageIndex >= 0) {
+        app->folderIconIdx = sii.iSysImageIndex;
+    }
+
+    /* Stock drive icons for top-level drive root rows (C:, G:, W:) */
+    app->localDriveIconIdx   = app->folderIconIdx;
+    app->virtualDriveIconIdx = app->folderIconIdx;
+    ZeroMemory(&sii, sizeof(sii));
+    sii.cbSize = sizeof(sii);
+    if (SUCCEEDED(SHGetStockIconInfo(SIID_DRIVEFIXED, SHGSI_SYSICONINDEX | SHGSI_SMALLICON, &sii)) &&
+        sii.iSysImageIndex >= 0) {
+        app->localDriveIconIdx = sii.iSysImageIndex;
+    }
+    ZeroMemory(&sii, sizeof(sii));
+    sii.cbSize = sizeof(sii);
+    if (SUCCEEDED(SHGetStockIconInfo(SIID_DRIVENET, SHGSI_SYSICONINDEX | SHGSI_SMALLICON, &sii)) &&
+        sii.iSysImageIndex >= 0) {
+        app->virtualDriveIconIdx = sii.iSysImageIndex;
+    }
 
     ZeroMemory(&sfi, sizeof(sfi));
     SHGetFileInfoW(
@@ -239,6 +270,16 @@ static void icon_cache_init(AppState *app) {
         SHGFI_SYSICONINDEX | SHGFI_SMALLICON | SHGFI_USEFILEATTRIBUTES
     );
     app->defaultFileIconIdx = sfi.iIcon;
+
+    app->sysIconW = dpi_scale(16);
+    app->sysIconH = dpi_scale(16);
+    if (app->sysImgList) {
+        int cx = 0, cy = 0;
+        if (ImageList_GetIconSize(app->sysImgList, &cx, &cy) && cx > 0 && cy > 0) {
+            app->sysIconW = cx;
+            app->sysIconH = cy;
+        }
+    }
 }
 
 static int icon_cache_get(AppState *app, const char *ext_u8, uint16_t ext_len, bool is_dir) {
@@ -1362,7 +1403,8 @@ static void vlist_paint(AppState *app, HWND hwnd) {
             col_x[c] = col_x[c - 1] + app->colWidths[c - 1];
         }
 
-        int icon_sz = dpi_scale(16);
+        int icon_w = (app->sysIconW > 0) ? app->sysIconW : dpi_scale(16);
+        int icon_h = (app->sysIconH > 0) ? app->sysIconH : dpi_scale(16);
         int cell_pad = dpi_scale(6);
 
         for (int r = 0; r < vis; r++) {
@@ -1396,16 +1438,23 @@ static void vlist_paint(AppState *app, HWND hwnd) {
             /* Col 0: System File Icon + Highlighted Filename */
             if (col_x[0] + app->colWidths[0] > 0 && col_x[0] < cw) {
                 int ix = col_x[0] + cell_pad;
-                int iy = y + (rh - icon_sz) / 2;
+                int iy = y + (rh - icon_h) / 2;
                 if (app->sysImgList) {
-                    int icon_idx = icon_cache_get(app, name_u8 + fe->ext_offset,
+                    int icon_idx;
+                    if (is_dir && fe->parent_idx == INDEX_NONE) {
+                        bool is_virt_root = (fe->flags & ENTRY_FLAG_VIRTUAL) != 0 ||
+                                            (fe->drive_id < idx->drive_count && idx->drives[fe->drive_id].is_virtual);
+                        icon_idx = is_virt_root ? app->virtualDriveIconIdx : app->localDriveIconIdx;
+                    } else {
+                        icon_idx = icon_cache_get(app, name_u8 + fe->ext_offset,
                                                   (uint16_t)(fe->name_len - fe->ext_offset), is_dir);
+                    }
                     ImageList_Draw(app->sysImgList, icon_idx, hdcMem, ix, iy, ILD_TRANSPARENT);
                 }
 
                 wchar_t wname[512];
                 sw_utf8_to_utf16(name_u8, fe->name_len, wname, SW_ARRAY_LEN(wname));
-                RECT rcName = { ix + icon_sz + dpi_scale(6), y, col_x[0] + app->colWidths[0] - cell_pad, y + rh };
+                RECT rcName = { ix + icon_w + dpi_scale(6), y, col_x[0] + app->colWidths[0] - cell_pad, y + rh };
                 const wchar_t *hl = app->settings.highlight_matches ? res->highlight_term : NULL;
                 draw_highlighted_filename(hdcMem, rcName, wname, hl, app->optMatchCase, is_sel);
             }
